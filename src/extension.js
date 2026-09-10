@@ -49,6 +49,7 @@ const DEFAULT_TERMINAL_KEY = 'exec';
 const DEFAULT_TERMINAL_ARGS_KEY = 'exec-arg';
 const FALLBACK_TERMINAL = {exec: 'gnome-terminal', args: '--', single: false};
 const HOST_SEARCHSTRING = 'host ';
+const SFTP_RESULT_SUFFIX = '::sftp';
 
 // A generic file, source of host names
 class HostsSourceFile {
@@ -301,6 +302,9 @@ class SshSearchProvider {
                 return _('SSH');
             };
         }
+        this.sftpAppInfo = DesktopAppInfo.new(
+            this._settings.get_string('sftp-file-manager')
+        );
         this.title = 'SSHSearch';
 
         this._hostsSources = [];
@@ -359,6 +363,13 @@ class SshSearchProvider {
         return new St.Icon({gicon: icon, icon_size: size});
     }
 
+    _createSftpIcon(size) {
+        let icon = this.sftpAppInfo?.get_icon();
+        if (!icon)
+            icon = Gio.icon_new_for_string('network-server');
+        return new St.Icon({gicon: icon, icon_size: size});
+    }
+
     getResultMetas(resultIds, _cancellable) {
         this._logger.log_debug(`SshSearchProvider.getResultMetas(${resultIds})`);
         const results = [];
@@ -368,17 +379,25 @@ class SshSearchProvider {
                 name: resultIds[i],
                 createIcon: this._createIcon.bind(this),
             });
+            results.push({
+                id: resultIds[i] + SFTP_RESULT_SUFFIX,
+                name: `Open SFTP — ${resultIds[i]}`,
+                createIcon: this._createSftpIcon.bind(this),
+            });
         }
         return results;
     }
 
     activateResult(id) {
         this._logger.log_debug(`SshSearchProvider.activateResult(${id})`);
-        const terminalDefinition = this._getDefaultTerminal();
-        const cmd = [terminalDefinition.exec];
-        cmd.push(...terminalDefinition.args.trim().split(/\s+/));
 
         let host = id;
+        let isSftp = false;
+        if (host.endsWith(SFTP_RESULT_SUFFIX)) {
+            isSftp = true;
+            host = host.slice(0, -SFTP_RESULT_SUFFIX.length);
+        }
+
         let user = null;
         let port = null;
 
@@ -395,6 +414,15 @@ class SshSearchProvider {
                 port = parts[1];
             }
         }
+
+        if (isSftp) {
+            this._openSftp(host, user, port);
+            return;
+        }
+
+        const terminalDefinition = this._getDefaultTerminal();
+        const cmd = [terminalDefinition.exec];
+        cmd.push(...terminalDefinition.args.trim().split(/\s+/));
 
         if (user !== null)
             host = `${user}@${host}`;
@@ -413,6 +441,35 @@ class SshSearchProvider {
         // start terminal with ssh command
         this._logger.log_debug(`SshSearchProvider.activateResult(): cmd=${cmd}`);
         Util.spawn(cmd);
+    }
+
+    _openSftp(host, user, port) {
+        let authority = host;
+        if (user)
+            authority = `${user}@${host}`;
+        if (port !== null && port !== '22')
+            authority += `:${port}`;
+
+        const uri = `sftp://${authority}`;
+        this._logger.log_debug(`SshSearchProvider._openSftp(): uri=${uri}`);
+
+        if (this.sftpAppInfo !== null) {
+            const app = Gio.DesktopAppInfo.new_for_id(
+                this._settings.get_string('sftp-file-manager')
+            );
+            if (app !== null) {
+                app.launch_uris([uri], null);
+                return;
+            }
+        }
+        this._logger.log_debug(
+            'SshSearchProvider._openSftp(): sftp file manager not found, using xdg-open'
+        );
+        try {
+            Util.spawn(['xdg-open', uri]);
+        } catch (ex) {
+            this._logger.log_debug(`SshSearchProvider._openSftp(): spawn failed: ${ex}`);
+        }
     }
 
     filterResults(providerResults, maxResults) {
@@ -541,6 +598,7 @@ export default class SshSearchProviderExtension extends Extension {
         this._logger = null;
         this._debugSettingChangedConnection = null;
         this._onTerminalApplicationChangedSignal = null;
+        this._onSftpFileManagerChangedSignal = null;
         this._settings = null;
         this._sshSearchProvider = null;
         this._searchResults = null;
@@ -555,6 +613,14 @@ export default class SshSearchProviderExtension extends Extension {
     _on_terminal_application_change() {
         this._logger.log_debug(
             'SshSearchProviderExtension._on_terminal_application_change()'
+        );
+        this._unregisterProvider();
+        this._registerProvider();
+    }
+
+    _on_sftp_file_manager_change() {
+        this._logger.log_debug(
+            'SshSearchProviderExtension._on_sftp_file_manager_change()'
         );
         this._unregisterProvider();
         this._registerProvider();
@@ -608,6 +674,13 @@ export default class SshSearchProviderExtension extends Extension {
             );
         }
 
+        if (!this._onSftpFileManagerChangedSignal) {
+            this._onSftpFileManagerChangedSignal = this._settings.connect(
+                'changed::sftp-file-manager',
+                this._on_sftp_file_manager_change.bind(this)
+            );
+        }
+
         this._delayedRegistration = GLib.idle_add(
             GLib.PRIORITY_DEFAULT_IDLE,
             () => {
@@ -645,6 +718,11 @@ export default class SshSearchProviderExtension extends Extension {
         if (this._onTerminalApplicationChangedSignal) {
             this._settings.disconnect(this._onTerminalApplicationChangedSignal);
             this._onTerminalApplicationChangedSignal = null;
+        }
+
+        if (this._onSftpFileManagerChangedSignal) {
+            this._settings.disconnect(this._onSftpFileManagerChangedSignal);
+            this._onSftpFileManagerChangedSignal = null;
         }
 
         if (this._onDebugChangedSignal) {

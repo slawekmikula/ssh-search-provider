@@ -24,6 +24,13 @@
       passed as multiple arguments.  Depends on the Terminal Emulator
       Application used.</description>
     </key>
+    <key name="sftp-file-manager" type="s">
+      <default>"org.gnome.Nautilus.desktop"</default>
+      <summary>SFTP file manager application.</summary>
+      <description>The file manager application used to open SFTP
+      connections. The SFTP URI "sftp://[user@]&lt;host&gt;[:port]" is
+      passed to this application.</description>
+    </key>
     <key name="debug" type="b">
       <default>false</default>
       <summary>Debugging.</summary>

@@ -188,6 +188,49 @@ export default class SshSearchProviderSettings extends ExtensionPreferences {
 
         ypos += 1;
 
+        const sftpAppDescr = _(
+            settings.settings_schema
+                .get_key('sftp-file-manager')
+                .get_description()
+        );
+        const sftpAppLabel = new Gtk.Label({
+            label: _('SFTP File Manager:'),
+            halign: Gtk.Align.START,
+        });
+        sftpAppLabel.set_tooltip_text(sftpAppDescr);
+
+        const sftpAppControlImage = new Gtk.Image();
+        const sftpAppControlLabel = new Gtk.Label();
+        this._on_sftp_file_manager_change(
+            settings,
+            sftpAppControlLabel,
+            sftpAppControlImage
+        );
+        const sftpAppControlBox = new Gtk.Box({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            homogeneous: false,
+            spacing: 10,
+        });
+        sftpAppControlBox.append(sftpAppControlImage);
+        sftpAppControlBox.append(sftpAppControlLabel);
+        const sftpAppControl = new Gtk.Button({child: sftpAppControlBox});
+        sftpAppControl.set_tooltip_text(sftpAppDescr);
+        sftpAppControl.connect('clicked', () => {
+            this._on_click_sftp_file_manager(settings, grid);
+        });
+
+        grid.attach(sftpAppLabel, 1, ypos, 1, 1);
+        grid.attach(sftpAppControl, 2, ypos, 1, 1);
+        settings.connect('changed::sftp-file-manager', () => {
+            this._on_sftp_file_manager_change(
+                settings,
+                sftpAppControlLabel,
+                sftpAppControlImage
+            );
+        });
+
+        ypos += 1;
+
         const debugDescr = _(
             settings.settings_schema.get_key('debug').get_description()
         );
@@ -270,6 +313,58 @@ export default class SshSearchProviderSettings extends ExtensionPreferences {
                 }
             }
 
+            dialogP.destroy();
+        });
+        dialog.show();
+    }
+
+    _on_sftp_file_manager_change(
+        settings,
+        sftpAppControlLabel,
+        sftpAppControlImage
+    ) {
+        const appDesktopFile = settings.get_string('sftp-file-manager');
+        const appInfo = DesktopAppInfo.new(appDesktopFile);
+        if (appInfo !== null) {
+            sftpAppControlLabel.label = appInfo.get_display_name();
+            sftpAppControlImage.gicon = appInfo.get_icon();
+        } else {
+            sftpAppControlLabel.label = appDesktopFile;
+            sftpAppControlImage.gicon =
+                Gio.icon_new_for_string('applications-other');
+        }
+    }
+
+    _on_click_sftp_file_manager(settings, grid) {
+        const dialog = new Gtk.Dialog({
+            title: _('Choose SFTP File Manager'),
+            transient_for: grid.get_root(),
+            use_header_bar: true,
+            modal: true,
+        });
+        dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
+        dialog.add_button(_('Select'), Gtk.ResponseType.OK);
+        dialog.set_default_response(Gtk.ResponseType.CANCEL);
+
+        const chooser = new Gtk.AppChooserWidget({
+            show_all: true,
+            hexpand: true,
+            vexpand: true,
+        });
+
+        chooser.connect('application-activated', (_w, _appInfo) => {
+            dialog.response(Gtk.ResponseType.OK);
+        });
+        chooser.connect('application-selected', (_w, _appInfo) => {
+            dialog.set_default_response(Gtk.ResponseType.OK);
+        });
+        dialog.get_content_area().append(chooser);
+
+        dialog.connect('response', (dialogP, id) => {
+            if (id === Gtk.ResponseType.OK) {
+                const chosenAppId = chooser.get_app_info().get_id();
+                settings.set_string('sftp-file-manager', chosenAppId);
+            }
             dialogP.destroy();
         });
         dialog.show();
