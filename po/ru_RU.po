@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ssh-search-provider\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-19 22:18-0800\n"
+"POT-Creation-Date: 2026-12-14 06:31+0000\n"
 "PO-Revision-Date: 2026-02-19 22:19-0800\n"
 "Last-Translator: Fraxinus Acer\n"
 "Language-Team: \n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.6\n"
 
-#: src/extension.js:301
+#: src/extension.js:302
 msgid "SSH"
 msgstr "SSH"
 
@@ -41,11 +41,15 @@ msgstr "Аргументы:"
 msgid "Pass SSH command line as a single argument:"
 msgstr "Передача в командную строку SSH единственным аргументом:"
 
-#: src/prefs.js:195
+#: src/prefs.js:197
+msgid "SFTP File Manager:"
+msgstr ""
+
+#: src/prefs.js:238
 msgid "Debug:"
 msgstr "Отладка:"
 
-#: src/prefs.js:214
+#: src/prefs.js:257
 msgid ""
 "Copyright © 2017-2026 Philippe Troin (<a href=\"https://github.com/F-i-f\">F-"
 "i-f</a> on GitHub)"
@@ -53,21 +57,25 @@ msgstr ""
 "Авторские права © 2017-2026 Philippe Troin (<a href=\"https://github.com/F-i-"
 "f\">F-i-f</a> on GitHub)"
 
-#: src/prefs.js:215
+#: src/prefs.js:258
 msgid "Copyright © 2013 Bernd Schlapsi"
 msgstr "Авторские права © 2013 Bernd Schlapsi"
 
-#: src/prefs.js:234
+#: src/prefs.js:277
 msgid "Choose Terminal Emulator"
 msgstr "Закрыть эмулятор терминала"
 
-#: src/prefs.js:239
+#: src/prefs.js:282 src/prefs.js:345
 msgid "Cancel"
 msgstr "Отмена"
 
-#: src/prefs.js:240
+#: src/prefs.js:283 src/prefs.js:346
 msgid "Select"
 msgstr "Выбор"
+
+#: src/prefs.js:340
+msgid "Choose SFTP File Manager"
+msgstr ""
 
 #: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:7
 msgid "Terminal application."
@@ -106,9 +114,20 @@ msgstr ""
 "используемого приложения-эмулятора терминала."
 
 #: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:29
+#, fuzzy
+msgid "SFTP file manager application."
+msgstr "Приложение терминала."
+
+#: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:30
+msgid ""
+"The file manager application used to open SFTP connections. The SFTP URI "
+"\"sftp://[user@]<host>[:port]\" is passed to this application."
+msgstr ""
+
+#: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:36
 msgid "Debugging."
 msgstr "Отладка."
 
-#: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:30
+#: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:37
 msgid "Enable debugging for the extension."
 msgstr "Включить отладку для приложения."

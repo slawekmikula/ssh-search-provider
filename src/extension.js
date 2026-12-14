@@ -454,7 +454,7 @@ class SshSearchProvider {
         this._logger.log_debug(`SshSearchProvider._openSftp(): uri=${uri}`);
 
         if (this.sftpAppInfo !== null) {
-            const app = Gio.DesktopAppInfo.new_for_id(
+            const app = DesktopAppInfo.new(
                 this._settings.get_string('sftp-file-manager')
             );
             if (app !== null) {
