@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: ssh-search-provider\n"
+"Project-Id-Version: ssh-search-provider 24\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-19 22:18-0800\n"
+"POT-Creation-Date: 2026-12-14 06:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/extension.js:301
+#: src/extension.js:302
 msgid "SSH"
 msgstr ""
 
@@ -41,30 +41,38 @@ msgstr ""
 msgid "Pass SSH command line as a single argument:"
 msgstr ""
 
-#: src/prefs.js:195
+#: src/prefs.js:197
+msgid "SFTP File Manager:"
+msgstr ""
+
+#: src/prefs.js:238
 msgid "Debug:"
 msgstr ""
 
-#: src/prefs.js:214
+#: src/prefs.js:257
 msgid ""
 "Copyright © 2017-2026 Philippe Troin (<a href=\"https://github.com/F-i-f\">F-"
 "i-f</a> on GitHub)"
 msgstr ""
 
-#: src/prefs.js:215
+#: src/prefs.js:258
 msgid "Copyright © 2013 Bernd Schlapsi"
 msgstr ""
 
-#: src/prefs.js:234
+#: src/prefs.js:277
 msgid "Choose Terminal Emulator"
 msgstr ""
 
-#: src/prefs.js:239
+#: src/prefs.js:282 src/prefs.js:345
 msgid "Cancel"
 msgstr ""
 
-#: src/prefs.js:240
+#: src/prefs.js:283 src/prefs.js:346
 msgid "Select"
+msgstr ""
+
+#: src/prefs.js:340
+msgid "Choose SFTP File Manager"
 msgstr ""
 
 #: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:7
@@ -98,9 +106,19 @@ msgid ""
 msgstr ""
 
 #: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:29
-msgid "Debugging."
+msgid "SFTP file manager application."
 msgstr ""
 
 #: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:30
+msgid ""
+"The file manager application used to open SFTP connections. The SFTP URI "
+"\"sftp://[user@]<host>[:port]\" is passed to this application."
+msgstr ""
+
+#: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:36
+msgid "Debugging."
+msgstr ""
+
+#: schemas/org.gnome.shell.extensions.ssh-search-provider.gschema.xml:37
 msgid "Enable debugging for the extension."
 msgstr ""

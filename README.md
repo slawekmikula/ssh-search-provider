@@ -28,6 +28,11 @@ project which has been unmaintained for a while.
 
  * You can prepend a host name with a user name as in `user@host`.
 
+ * Each search result comes with two entries: the original one, which
+   opens an SSH session in a terminal, and an `Open SFTP — <host>`
+   entry, which opens the host over SFTP in a file manager (Nautilus
+   by default) to transfer files.
+
 ## Configuration
 
 SSH Search Provider Reborn comes with a preference panel which can be
@@ -57,6 +62,13 @@ found, the extension falls back to using the
 can set them up as described in the [documentation for the extension
 version
 3](https://github.com/F-i-f/ssh-search-provider/blob/5a960aff1cc6b3f2ca79d8b7b0fd3bb2ea4e2612/README.md#selecting-your-preferred-terminal-application).
+
+The _SFTP File Manager_ parameter selects the file manager application
+used to open SFTP connections (the SFTP URI
+`sftp://[user@]<host>[:port]` is passed to it).  The default is
+Nautilus (`org.gnome.Nautilus.desktop`).  If the configured file
+manager's `.desktop` file cannot be found, the extension falls back to
+`xdg-open`.
 
 ## Examples
 
@@ -160,6 +172,18 @@ gnome-extensions install ssh-search-provider@extensions.gnome-shell.fifi.org.v23
 - To build the extension zip files, run: `ninja -C build extension.zip`, the extension will be found under `build/extension.zip`.
 
 ## Changelog
+
+### Version 24
+#### December 14, 2026
+
+- SFTP support: each search result now also offers an `Open SFTP — <host>`
+  entry which opens the host in the configured file manager (Nautilus by
+  default) over SFTP, for quick file transfers.
+- New _SFTP File Manager_ preference with an application chooser dialog;
+  the provider rebuilds when the setting changes.
+- Fix SFTP launch to use `DesktopAppInfo.new()` (the
+  `Gio.DesktopAppInfo.new_for_id()` binding does not exist in GJS).
+- Update POT and translations with the new strings.
 
 ### Version 23
 #### September 5, 2026

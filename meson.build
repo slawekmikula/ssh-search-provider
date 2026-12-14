@@ -36,7 +36,7 @@
 
 # Boilerplate
 project('ssh-search-provider',
-	version: '23',
+	version: '24',
 	meson_version: '>= 1.4.0',
 	license: 'GPL3' )
 
